@@ -4,6 +4,8 @@ Asistente que responde dudas sobre cómo sacar un acta de nacimiento en la Ciuda
 
 > **Herramienta independiente. No es un sitio oficial. Verifica siempre en el canal oficial.**
 
+**Origen:** la idea nació en el AI Hackathon por México × Clara. En el evento mi equipo construyó otro proyecto ([Aula Accesible](https://github.com/jonnschenk/Aula-accesible)), así que este lo construí después por mi cuenta.
+
 **Demo:** [jonnschenk.github.io/Tramite-en-claro](https://jonnschenk.github.io/Tramite-en-claro/). Si nadie la ha usado en los últimos 15 minutos, la primera pregunta tarda más mientras el servidor despierta (23 s en mi prueba).
 
 ## Cómo funciona
@@ -114,7 +116,8 @@ El contrato de `POST /ask` está en [docs/api-contract.md](docs/api-contract.md)
 - **Build con `npm ci`, no `npm install` ni `yarn`** (el valor por defecto de Render). Instala exactamente las versiones de `package-lock.json`.
 - **`PORT` no se define en Render.** Render asigna su propio puerto y `server.js` lo lee de `process.env.PORT`.
 - **`CORS_ORIGIN` con dos orígenes:** GitHub Pages y `localhost:5173`, no `*`. CORS compara solo el origen, sin la ruta, y con localhost puedo probar contra Render.
-- **Voyage sin método de pago por ahora.** Cero riesgo de cobro, con un límite conocido: 3 preguntas por minuto entre todos. Por eso el límite propio se queda en 10 por minuto por IP: Voyage frena antes.
+- **Voyage: primero sin método de pago, después con uno.** Al principio lo dejé sin tarjeta para no arriesgar cobros, con un límite conocido: 3 peticiones por minuto entre todos. Para la demo pública agregué un método de pago en MongoDB Atlas (donde está mi llave de Voyage); los tokens gratis se siguen aplicando y ya no existe ese límite: lo comprobé con 6 preguntas al mismo tiempo en producción, todas respondidas entre 0.5 y 2.1 s. El límite propio de 10 preguntas por minuto por IP sigue protegiendo el crédito.
+- **Llave propia de OpenRouter.** La del hackathon se congeló al terminar el evento. Como las llaves viven en variables de entorno de Render, cambiarla no requirió tocar ni desplegar código.
 
 **Despertar el servidor**
 
@@ -138,7 +141,7 @@ El contrato de `POST /ask` está en [docs/api-contract.md](docs/api-contract.md)
 - **El error 502 nunca llegaba al frontend:** el manejador de errores mandaba el 500 antes de revisar si era un `UpstreamError`. Lo encontré en una revisión de código con Claude Code.
 - **El servidor se cerraba sin ningún mensaje:** `server.js` estaba vacío porque el código no se había guardado.
 - **El frontend decía "No pudimos conectar":** había cerrado la terminal del backend. El mensaje de error funcionó como debía.
-- **Voyage respondía 429:** sin método de pago solo permite 3 peticiones por minuto. Pasó en la calibración y luego en 12 de 20 evals. Los evals detectaron un problema de infraestructura, no de código.
+- **Voyage respondía 429:** sin método de pago solo permitía 3 peticiones por minuto. Pasó en la calibración y luego en 12 de 20 evals. Los evals detectaron un problema de infraestructura, no de código.
 - **La consola se llenaba con la pila completa en cada 502:** para errores de Voyage o del modelo ahora solo imprimo el mensaje.
 - **Push rechazado y conflicto en `server.js`:** se subió una limpieza desde otra copia del repo mientras yo seguía trabajando en la mía. Lo resolví con `git pull --no-rebase` y quedándome con la versión correcta del archivo.
 - **`fg: no current job`:** copié el prompt `backend %` junto con el comando.
@@ -150,6 +153,7 @@ El contrato de `POST /ask` está en [docs/api-contract.md](docs/api-contract.md)
 - **`//Necesito estudiar "aria live"` se veía en la página publicada:** dentro del `return` estoy en JSX, donde `//` es texto y React lo muestra. En JSX los comentarios van en `{/* … */}`.
 - **Safari no encontraba "jonnschenk.github.io,http":** pegué el valor de `CORS_ORIGIN` en la barra de direcciones. Es configuración del backend, no la URL de la app.
 - **"CORS permitido para…" aparecía varias veces en los logs de Render:** no es un error. Cada arranque en frío vuelve a correr `server.js` desde cero, y es la prueba visible de que el servidor se duerme y despierta.
+- **La llave del hackathon dejó de funcionar:** se congeló al terminar el evento. La cambié por una llave propia de OpenRouter solo en el panel de Render; como las llaves viven en variables de entorno, no tuve que cambiar ni desplegar código.
 
 ## Fuentes oficiales del corpus
 
@@ -230,7 +234,7 @@ Con `VITE_API_URL` vacío, las llamadas van a `/api` y el proxy de Vite las mand
 - **Ajusté el prompt viendo las respuestas de estas mismas 20 preguntas.** El 100% no garantiza lo mismo con preguntas nuevas. Para comprobarlo necesito un segundo set de preguntas que no haya usado para ajustar.
 - **"Sin marcas [n]" en la corrida 2 mide la red de seguridad, no al modelo.** `cleanText` quita las marcas antes de que lleguen al eval, así que ese 100% no dice si el prompt por sí solo lo resolvió.
 
-La corrida 1 usó `EVAL_DELAY_MS=21000` por el límite de Voyage sin método de pago. El detalle completo está en `backend/evals/results/`.
+La corrida 1 usó `EVAL_DELAY_MS=21000` por el límite que tenía Voyage sin método de pago (ya no hace falta). El detalle completo está en `backend/evals/results/`.
 
 ## Mejora · Preguntas cortas
 
@@ -295,7 +299,7 @@ Al probar la demo en mi celular vi que el texto era muy grande, había que hacer
 ## Límites conocidos
 
 - **Arranque en frío.** Render en plan gratis duerme el servidor después de 15 minutos sin uso. El frontend lo despierta al abrir la página y muestra "Despertando el servidor…". En mi prueba, después de 30 minutos sin uso, `/health` tardó 22.7 s en responder (0.2 s ya despierto); Render avisa que puede pasar de 50 s.
-- **3 preguntas por minuto entre todos.** Es el límite de Voyage sin método de pago. Si varias personas usan la demo al mismo tiempo, algunas preguntas van a fallar con 502.
+- **10 preguntas por minuto por persona (IP).** Es el límite propio que protege el crédito de las APIs; al pasarlo, la app pide esperar un minuto.
 - **Solo cubre el acta de nacimiento en la Ciudad de México,** con 10 fuentes consultadas el 2026-11-10. Si un trámite cambia después de esa fecha, la herramienta no lo sabe.
 - **Los evals se ajustaron sobre las mismas 20 preguntas** (ver [Resultados de evals](#resultados-de-evals)).
 
@@ -303,7 +307,6 @@ Al probar la demo en mi celular vi que el texto era muy grande, había que hacer
 
 - Escribir un set de preguntas nuevo, que no haya usado para ajustar el prompt, y correr los evals contra él.
 - Escribir otro set de preguntas cortas, distinto del que usé para decidir el umbral de 0.40, y medirlo con `npm run similarity -- --file`.
-- Agregar método de pago en Voyage: 3 peticiones por minuto no alcanzan para una demo pública.
 - Medir la altura real de la barra del buscador en móvil (`ResizeObserver`) en lugar del espacio fijo de 124 px, para que ningún celular tape el final de una respuesta.
 - Probar en iPhone real el gesto de atrás y la barra que sube con el teclado (en el navegador de escritorio no se pueden simular).
 
@@ -333,6 +336,7 @@ Uso Claude Code como par de programación. Yo decido qué se construye y por qu�
 - **Limpieza:** la pasada de comentarios y del README (commit `78486e4`) la hizo Claude Code siguiendo los criterios que le di.
 - **Fase 4 (despliegue):** el código del despertar, el workflow de GitHub Actions y el cambio en `vite.config.js` los generó Claude; yo los integré, los probé en producción y decidí las plataformas. El comentario JSX que se veía en la página lo encontré yo.
 - **Rediseño del frontend:** las decisiones de diseño y qué cambiar las tomé yo al revisar la página en mi celular; Claude Code implementó los cambios, los midió en varios tamaños con Chrome sin ventana y me propuso alternativas cuando algo no convencía.
+- **Lanzamiento (diciembre 2026):** Claude revisó el repo, probó la demo en producción y actualizó el README con la llave nueva de OpenRouter y el método de pago de Voyage; yo hice esos cambios en Render y MongoDB Atlas.
 
 **Librerías y servicios:**
 
