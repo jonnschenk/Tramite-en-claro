@@ -16,8 +16,8 @@ function LoadingState({ isWaking = false }) {
   else if (isSlow) text = 'Sigue buscando…';
 
   return (
-    <div className="loading">
-      <p className="loading__text">{text}</p>
+    <div className="result-view">
+      <p className="result-view__status">{text}</p>
       <AnswerSkeleton />
     </div>
   );

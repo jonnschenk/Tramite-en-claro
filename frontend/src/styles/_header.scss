@@ -3,9 +3,25 @@
 
 // Abajo de este ancho la etiqueta y el botón se acortan para que quepan junto al logo.
 $bp-header-compact: 480px;
+// Teléfonos de 360 y 375 px: logo, nombre y espacios más chicos.
+$bp-header-small: 390px;
+// Teléfonos de 320 px: además se quita el ícono del logo; queda el nombre.
+$bp-header-tiny: 350px;
 
 @mixin header-compact {
   @media (max-width: #{$bp-header-compact - 1px}) {
+    @content;
+  }
+}
+
+@mixin header-small {
+  @media (max-width: #{$bp-header-small - 1px}) {
+    @content;
+  }
+}
+
+@mixin header-tiny {
+  @media (max-width: #{$bp-header-tiny - 1px}) {
     @content;
   }
 }
@@ -47,6 +63,10 @@ $bp-header-compact: 480px;
     justify-content: space-between;
     gap: 12px;
 
+    @include header-small {
+      gap: 8px;
+    }
+
     // En el home el header usa la misma columna que el contenido.
     &--home {
       @include web {
@@ -63,6 +83,10 @@ $bp-header-compact: 480px;
     color: $color-text;
     text-decoration: none;
 
+    @include header-small {
+      gap: 8px;
+    }
+
     &:hover {
       color: $color-text;
     }
@@ -72,6 +96,15 @@ $bp-header-compact: 480px;
     width: 29px;
     height: 29px;
     flex-shrink: 0;
+
+    @include header-small {
+      width: 25px;
+      height: 25px;
+    }
+
+    @include header-tiny {
+      display: none;
+    }
   }
 
   &__logo-dot {
@@ -83,6 +116,10 @@ $bp-header-compact: 480px;
     font-weight: 800;
     letter-spacing: -0.05em;
     white-space: nowrap;
+
+    @include header-small {
+      font-size: 1rem;
+    }
   }
 
   &__dot {
@@ -109,6 +146,10 @@ $bp-header-compact: 480px;
     font-weight: 600;
     line-height: 1.3;
     white-space: nowrap;
+
+    @include header-small {
+      padding-inline: 9px;
+    }
   }
 
   &__badge-dot {

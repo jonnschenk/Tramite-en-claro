@@ -1,6 +1,18 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+// Línea de estado + tarjetas. La usan la carga y la respuesta para que midan lo mismo.
+.result-view {
+  display: grid;
+  gap: 16px;
+
+  &__status {
+    margin: 0;
+    color: $color-text-secondary;
+    font-weight: 500;
+  }
+}
+
 .answer-layout {
   display: flex;
   flex-wrap: wrap;

@@ -1,16 +1,5 @@
 @use 'tokens' as *;
 
-.loading {
-  display: grid;
-  gap: 16px;
-
-  &__text {
-    margin: 0;
-    color: $color-text-secondary;
-    font-weight: 500;
-  }
-}
-
 // Barra base del skeleton, con el mismo brillo que tenía antes.
 .skeleton {
   display: block;
