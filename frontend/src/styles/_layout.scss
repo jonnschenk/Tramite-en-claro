@@ -4,59 +4,43 @@
 .page {
   width: $container-width;
   margin-inline: auto;
-  padding-top: 24px;
-  // Móvil: espacio para que el buscador fijo no tape el final de la respuesta.
-  padding-bottom: calc(#{$ask-bar-space} + env(safe-area-inset-bottom));
+  padding-bottom: 32px;
   display: grid;
-  gap: 16px;
+  gap: 4px;
 
   @include web {
+    padding-top: 24px;
     padding-bottom: 48px;
     gap: 24px;
   }
 
-  // Home: todo cabe en la pantalla. Los espacios crecen con el alto de la pantalla (vh),
-  // así el aire se reparte entre las secciones en lugar de quedar todo arriba y abajo.
+  // Home en móvil: los espacios crecen con el alto de la pantalla para repartir el contenido entre el
+  // header y el footer. El campo debe quedar siempre arriba del teclado: si lo tapa, Safari mueve la
+  // página y se ve un brinco. Por eso los espacios de arriba tienen un tope y no se fija el campo abajo.
+  // svh y no dvh: el alto no cambia cuando la barra del navegador se esconde o aparece.
   &--idle {
-    min-height: calc(100dvh - #{$header-height});
-    padding-bottom: calc(#{$ask-bar-space} + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    // Sin gap: el área de resultados (vacía) no debe sumar aire.
     gap: 0;
-    padding-top: 24px;
+    min-height: calc(100svh - #{$header-height} - #{$footer-height});
+    padding-top: clamp(20px, 26svh - 108px, 160px);
+    padding-bottom: 12px;
 
-    // Móvil: el aire que sobra se reparte igual arriba y abajo; el título queda más arriba
-    // y más separado de las preguntas frecuentes.
-    &::before,
-    &::after {
-      content: '';
-    }
-
-    &::before {
-      flex: 1;
-    }
-
-    &::after {
-      flex: 1;
+    .ask-bar {
+      margin-top: clamp(16px, 9svh - 24px, 64px);
     }
 
     .suggestions {
-      margin-top: clamp(44px, 9vh, 80px);
+      margin-top: clamp(28px, 20svh - 78px, 120px);
     }
 
+    // Los espacios crecen con el alto de la pantalla (vh), así el aire se reparte entre las secciones.
     @include web {
-      &::before,
-      &::after {
-        content: none;
-      }
-
       display: grid;
       width: $home-width;
       min-height: calc(100dvh - #{$header-height} - #{$footer-height});
       padding-block: clamp(16px, 3vh, 72px);
       align-content: center;
-      gap: 0;
 
       .ask-bar {
         margin-top: clamp(20px, 3.5vh, 44px);
@@ -73,34 +57,19 @@
   }
 }
 
-.ask-bar {
-  position: fixed;
-  inset-inline: 0;
-  // Con el teclado abierto, sube para quedar justo encima de él (ver useKeyboardOffset).
-  bottom: var(--keyboard-offset, 0px);
-  z-index: 10;
-  // Mismo fondo que la página: sin transparencia ni cambio de tono.
-  padding: 12px $gutter calc(24px + env(safe-area-inset-bottom));
+// El campo va en el flujo de la página. Con una respuesta en pantalla se queda pegado bajo el header.
+.ask-bar--docked {
+  position: sticky;
+  top: $header-height;
+  z-index: 5;
+  // En móvil el fondo llega a las orillas: la respuesta no se asoma a los lados al deslizar.
+  margin-inline: calc(-1 * #{$gutter});
+  padding: 12px $gutter;
   background: $color-bg;
-  transition: bottom 0.25s ease-out;
-
-  // Con el teclado abierto ya no hace falta el espacio del borde inferior del iPhone.
-  :root[data-keyboard-open] & {
-    padding-bottom: 12px;
-  }
 
   @include web {
-    position: static;
-    padding: 0;
-    background: none;
-  }
-
-  &--docked {
-    @include web {
-      position: sticky;
-      top: $header-height + 12px;
-      padding-block: 12px;
-      background: $color-bg;
-    }
+    top: $header-height + 12px;
+    margin-inline: 0;
+    padding-inline: 0;
   }
 }

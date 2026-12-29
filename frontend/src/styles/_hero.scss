@@ -9,6 +9,11 @@
     }
 
     font-size: clamp(1.875rem, 7vw, 2.875rem);
+    // Teléfonos de 320 px: más chico para que siga en dos líneas y el teclado no tape el campo.
+    @media (max-width: 349px) {
+      font-size: 1.625rem;
+    }
+
     font-weight: 800;
     // Dos líneas siempre: interlineado un poco más cerrado para que se lean como un solo título.
     line-height: 1.08;

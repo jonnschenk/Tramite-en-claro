@@ -10,7 +10,6 @@ import OffTopicState from './components/OffTopicState.jsx';
 import ErrorState from './components/ErrorState.jsx';
 import HowItWorks from './components/HowItWorks.jsx';
 import Credits from './components/Credits.jsx';
-import { useKeyboardOffset } from './utils/useKeyboardOffset.js';
 
 // Preguntas que el corpus sí cubre (fuentes 01, 02, 05 y 06).
 const SUGGESTIONS = [
@@ -28,7 +27,6 @@ function App() {
   const lastQuestion = useRef(''); // la última pregunta enviada, para "Reintentar"
   const requestId = useRef(0); // para ignorar respuestas que llegan después de volver al inicio
   const homeTitle = useRef(null);
-  useKeyboardOffset(); // en móvil, la barra del buscador sube junto con el teclado
 
   // Al abrir la página despertamos al servidor mientras la persona escribe.
   useEffect(() => {
@@ -124,7 +122,6 @@ function App() {
               <br />
               <span className="hero__accent">en claro.</span>
             </h1>
-            <Credits className="hero__credits" />
           </div>
         ) : (
           <h1 className="visually-hidden">Trámite en claro</h1>

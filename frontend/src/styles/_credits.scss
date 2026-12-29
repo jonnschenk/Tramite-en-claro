@@ -72,18 +72,12 @@
 }
 
 .footer {
-  // Móvil y tablet: sin footer. El buscador está fijo abajo y el footer nunca quedaría al final
-  // (como en las apps de chat). Los créditos están en el home, debajo del título.
-  display: none;
-
-  @include web {
-    display: flex;
-    align-items: center;
-    width: $container-width;
-    min-height: $footer-height;
-    margin-inline: auto;
-    border-top: 1px solid $color-border;
-  }
+  display: flex;
+  align-items: center;
+  width: $container-width;
+  min-height: $footer-height;
+  margin-inline: auto;
+  border-top: 1px solid $color-border;
 
   // Home en desktop: alineado a la columna del contenido.
   &--home {
@@ -93,17 +87,8 @@
   }
 }
 
-// En el footer (solo desktop): el nombre a la izquierda y los íconos a la derecha.
+// El nombre a la izquierda y los íconos a la derecha.
 .footer .credits {
   justify-content: space-between;
   width: 100%;
-}
-
-// Créditos debajo del título del home: solo en móvil y tablet.
-.hero__credits {
-  margin-top: 28px;
-
-  @include web {
-    display: none;
-  }
 }

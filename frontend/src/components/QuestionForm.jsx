@@ -1,8 +1,22 @@
 import { useLayoutEffect, useRef } from 'react';
-
-// Altura máxima del campo (unas 4 líneas); arriba de eso aparece scroll.
-const MAX_INPUT_HEIGHT = 120;
 import { MAX_LENGTH } from '../api/ask.js';
+
+// plaintext-only quita el formato al pegar. Los navegadores que no lo conocen usan el modo normal.
+function supportsPlainText() {
+  try {
+    document.createElement('div').contentEditable = 'plaintext-only';
+    return true;
+  } catch {
+    return false;
+  }
+}
+const EDITABLE = supportsPlainText() ? 'plaintext-only' : 'true';
+
+// innerText conserva los saltos de línea; un campo vacío puede devolver uno solo.
+function readText(field) {
+  const text = field.innerText.replace(/\u00a0/g, ' ');
+  return text === '\n' ? '' : text;
+}
 
 function QuestionForm({ value, onChange, onSubmit, isLoading, error }) {
   const fieldRef = useRef(null);
@@ -11,23 +25,24 @@ function QuestionForm({ value, onChange, onSubmit, isLoading, error }) {
   // El contador solo aparece cerca del límite: con preguntas normales es ruido.
   const showCounter = length >= MAX_LENGTH * 0.8;
 
-  // El campo crece con el texto, también cuando una sugerencia lo llena o se vacía al enviar.
+  // Solo se escribe en el campo cuando el texto cambia desde fuera (una sugerencia, volver al inicio):
+  // reescribirlo mientras la persona teclea movería el cursor.
   useLayoutEffect(() => {
     const field = fieldRef.current;
-    field.style.height = 'auto';
-    field.style.height = `${Math.min(field.scrollHeight, MAX_INPUT_HEIGHT)}px`;
+    if (readText(field) !== value) field.textContent = value;
   }, [value]);
 
   function handleSubmit(event) {
     event.preventDefault();
     const ok = onSubmit();
-    if (!ok) fieldRef.current.focus();
+    if (ok) fieldRef.current.blur(); // baja el teclado para dejar ver la respuesta
+    else fieldRef.current.focus();
   }
 
   function handleKeyDown(event) {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      event.currentTarget.form.requestSubmit();
+      event.currentTarget.closest('form').requestSubmit();
     }
   }
 
@@ -37,21 +52,27 @@ function QuestionForm({ value, onChange, onSubmit, isLoading, error }) {
 
   return (
     <form className="question-form" onSubmit={handleSubmit} noValidate>
-      <label className="visually-hidden" htmlFor="question">
-        Tu pregunta sobre el acta de nacimiento
-      </label>
-
       <div className={`question-form__field${error || isOver ? ' question-form__field--invalid' : ''}`}>
-        <textarea
+        {/* Un div editable y no un textarea: Safari y Chrome ofrecen datos de contacto (nombre, fecha de
+            nacimiento) en los campos de formulario, aunque lleven autocomplete="off". */}
+        <div
           ref={fieldRef}
           id="question"
           className="question-form__input"
-          rows={1}
-          placeholder="Escribe tu duda sobre el acta…"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Escribe tu duda"
+          aria-placeholder="Escribe tu duda sobre el acta…"
+          data-empty={value === '' ? '' : undefined}
+          contentEditable={isLoading ? 'false' : EDITABLE}
+          tabIndex={isLoading ? -1 : 0}
+          onInput={(event) => onChange(readText(event.currentTarget))}
           onKeyDown={handleKeyDown}
-          disabled={isLoading}
+          enterKeyHint="search"
+          autoCorrect="off"
+          spellCheck={false}
+          writingsuggestions="false"
+          aria-disabled={isLoading}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={describedBy}
         />

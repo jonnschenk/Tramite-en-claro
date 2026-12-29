@@ -33,8 +33,8 @@ El contrato de `POST /ask` está en [docs/api-contract.md](docs/api-contract.md)
 
 - **Una sola pantalla de pregunta y respuesta, no un chat.** Cada pregunta es independiente (igual que en los evals) y así el MVP es más chico.
 - **Respuesta con estructura fija:** resumen, pasos, enlace oficial y fuentes. Es más fácil de verificar que un texto libre y es justo lo que regresa el API.
-- **Mobile-first.** La mayoría busca trámites desde el celular. En móvil la barra de pregunta va abajo, al alcance del pulgar; en web va arriba, como un buscador.
-- **Avisos visibles desde el inicio:** "Independiente · no oficial" como etiqueta en el header (sigue visible al hacer scroll) y "no escribas tu CURP" junto al campo. En móvil ese aviso va arriba del campo: abajo lo tapaba la barra de Safari.
+- **Mobile-first.** La mayoría busca trámites desde el celular. La barra de pregunta va arriba, como un buscador, para que el teclado no la tape.
+- **Avisos visibles desde el inicio:** "Independiente · no oficial" como etiqueta en el header (sigue visible al hacer scroll) y "no escribas tu CURP" junto al campo.
 - **Preguntas sugeridas que el corpus sí responde.** Evitan la página en blanco y que la primera prueba termine en "no tengo esa información".
 - **"Sin información" no se ve como error.** No responder es lo correcto, así que cada estado tiene su color: ámbar para el aviso, gris azulado para "sin información" y arcilla para errores reales.
 - **Color propio (petróleo `#1F5F7A`) sobre el sistema de mi portafolio.** El acento pizarra original era muy tenue para enlaces y citas.
@@ -57,9 +57,10 @@ El contrato de `POST /ask` está en [docs/api-contract.md](docs/api-contract.md)
 - **Contador que aparece cerca del límite (desde 400/500) y error al enviar,** en lugar de `maxlength` o un botón desactivado. `maxlength` corta en silencio un texto pegado y un botón gris no explica qué falta; un "0/500" siempre visible era ruido.
 - **Tokens por función** (`$color-accent`, no `$color-petroleo`) y tonos calculados con `color.mix`. Cambiar el color del proyecto es una línea.
 - **Detalles de lector de pantalla:** las citas son enlaces que se leen "Fuente 1", siempre hay un `h1` aunque esté oculto y el foco regresa al campo cuando hay error.
-- **Detalles de uso:** "Sigue buscando…" aparece a los 10 s; "Reintentar" reenvía la última pregunta aunque ya estés escribiendo otra; en iPhone la barra respeta el área segura de abajo.
+- **Detalles de uso:** "Sigue buscando…" aparece a los 10 s; "Reintentar" reenvía la última pregunta aunque ya estés escribiendo otra.
 - **"Atrás" regresa al inicio.** Al mostrar un resultado se agrega un paso al historial (`history.pushState`), así el botón o gesto de atrás del celular vuelve al home en lugar de salir de la página. Si vuelves mientras carga, la respuesta que llega después se ignora.
-- **Sin zoom al escribir en iPhone y barra que sube con el teclado.** `maximum-scale=1` en el viewport evita el zoom automático (pellizcar sigue funcionando) y `useKeyboardOffset` mide con `visualViewport` cuánto tapa el teclado para subir la barra.
+- **Tocar el campo en el celular no mueve la página.** El campo va arriba, donde el teclado no lo tapa, así que Safari no tiene que desplazar nada. `maximum-scale=1` evita el zoom automático (pellizcar sigue funcionando).
+- **El campo es un `div` editable (`role="textbox"`), no un `textarea`:** Safari ofrecía la fecha de nacimiento y datos de contacto al escribir la pregunta. Al no ser un campo de formulario, el navegador no debería autorrellenarlo.
 - **Proxy de Vite en desarrollo.** El frontend llama a `/api/...` y Vite lo reenvía al backend local; en producción el workflow pone la URL de Render. Así puedo abrir el proyecto en mi iPhone por la Wi-Fi sin tocar CORS.
 - **La fecha de consulta se arma con año, mes y día locales.** `new Date("2026-11-10")` se lee en UTC y en CDMX mostraba el día anterior.
 
@@ -285,16 +286,17 @@ Al probar la demo en mi celular vi que el texto era muy grande, había que hacer
 | Buscador primero y preguntas frecuentes abajo, como etiquetas chicas | Sugerencias arriba del buscador | El buscador es la acción principal; las sugerencias son ayuda |
 | Header sólido y alineado al contenido, con la etiqueta "Independiente · no oficial" | Header transparente y recuadro amarillo en el home | El aviso sigue visible al hacer scroll y libera espacio del inicio |
 | Botón "Inicio" (casita) fuera del home y "atrás" que regresa al inicio | Botón "+ Nueva pregunta" | El "+" se lee como "agregar"; la barra de búsqueda ya permite preguntar otra cosa |
-| Créditos en una línea: mi nombre lleva a mi portafolio y LinkedIn/GitHub van como íconos. Footer en desktop, debajo del título en móvil | Texto "Portafolio · LinkedIn · GitHub" y footer también en móvil | Cuatro links con puntos se leían como texto legal; en móvil el buscador fijo queda abajo y el footer nunca quedaría al final |
+| Créditos en una línea: mi nombre lleva a mi portafolio y LinkedIn/GitHub van como íconos. Van en el footer | Texto "Portafolio · LinkedIn · GitHub" | Cuatro links con puntos se leían como texto legal |
 | Título en dos líneas, con "en claro." en el color del punto del logo | Una sola línea | Repite la firma visual de la marca |
 
 **Errores y aprendizajes del rediseño:**
 
 - **La línea del header hacía 1 px de scroll:** un `border-bottom` suma alto. La cambié por `box-shadow`, que no ocupa espacio.
 - **El campo hacía zoom al tocarlo en iPhone:** Safari acerca la página al enfocar un campo. Lo resolví con `maximum-scale=1` en el viewport y dejé el texto del campo en 16 px.
-- **El aviso de la CURP no se veía en Safari:** quedaba debajo del buscador fijo, donde lo tapa la barra del navegador. En móvil lo pasé arriba del campo.
+- **El aviso de la CURP no se veía en Safari:** quedaba debajo del buscador fijo, donde lo tapa la barra del navegador. Primero lo pasé arriba del campo; al mover el buscador arriba, volvió a quedar debajo.
 - **Mi `npm run dev` le preguntaba al backend de producción:** un `.env.local` con la URL de Render ganaba sobre `.env`. Lo encontré al configurar el proxy.
-- **El footer se encimaba con el buscador en el iPhone:** el espacio reservado era un número fijo. Quité el footer en móvil y dejé pendiente medir la barra real.
+- **El footer se encimaba con el buscador en el iPhone:** el espacio reservado era un número fijo. Se resolvió al dejar de fijar el buscador abajo.
+- **La página rebotaba al tocar el campo en iPhone:** con el buscador fijo abajo, Safari movía la página para sacarlo de detrás del teclado. Intenté animar la barra junto con el teclado y no bastó; lo resolví pasando el buscador arriba.
 
 ## Límites conocidos
 
@@ -307,8 +309,7 @@ Al probar la demo en mi celular vi que el texto era muy grande, había que hacer
 
 - Escribir un set de preguntas nuevo, que no haya usado para ajustar el prompt, y correr los evals contra él.
 - Escribir otro set de preguntas cortas, distinto del que usé para decidir el umbral de 0.40, y medirlo con `npm run similarity -- --file`.
-- Medir la altura real de la barra del buscador en móvil (`ResizeObserver`) en lugar del espacio fijo de 124 px, para que ningún celular tape el final de una respuesta.
-- Probar en iPhone real el gesto de atrás y la barra que sube con el teclado (en el navegador de escritorio no se pueden simular).
+- Probar en iPhone real el gesto de atrás y el campo con el teclado abierto (en el navegador de escritorio no se pueden simular).
 
 ## Cómo uso IA en este proyecto
 
